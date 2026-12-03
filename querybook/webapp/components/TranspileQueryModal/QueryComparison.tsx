@@ -15,7 +15,6 @@ export const QueryComparison: React.FC<{
     disableHighlight?: boolean;
     hideEmptyQuery?: boolean;
     autoHeight?: boolean;
-    /** Height limit for each side; it scrolls past this. Use 'none' for no limit. */
     maxEditorHeight?: string;
 }> = ({
     fromQuery,
