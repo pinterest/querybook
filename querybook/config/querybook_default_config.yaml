@@ -79,6 +79,7 @@ GOOGLE_CREDS: ~
 
 # --------------- Logging ---------------
 LOG_LOCATION: ~
+LOG_FORMAT: ~
 
 # --------------- Table Upload (Experimental) ---------------
 # Size in bytes
