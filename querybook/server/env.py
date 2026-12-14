@@ -144,6 +144,7 @@ class QuerybookSettings(object):
 
     # Logging
     LOG_LOCATION = get_env_config("LOG_LOCATION")
+    LOG_FORMAT = get_env_config("LOG_FORMAT")
 
     # Table Upload (Experimental)
     TABLE_MAX_UPLOAD_SIZE = get_env_config("TABLE_MAX_UPLOAD_SIZE")
