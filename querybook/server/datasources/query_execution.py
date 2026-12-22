@@ -283,8 +283,9 @@ def cancel_query_execution(query_execution_id):
 
 @register("/query_execution/search/", methods=["GET"])
 def search_query_execution(
-    environment_id, filters={}, orderBy=None, limit=100, offset=0
+    environment_id, filters=None, orderBy=None, limit=100, offset=0
 ):
+    filters = filters or {}
     verify_environment_permission([environment_id])
     with DBSession() as session:
         if "user" in filters:

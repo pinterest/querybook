@@ -25,13 +25,15 @@ LOG = get_logger(__file__)
 def search_datadoc(
     environment_id,
     keywords,
-    filters=[],
-    fields=[],
+    filters=None,
+    fields=None,
     sort_key=None,
     sort_order=None,
     limit=1000,
     offset=0,
 ):
+    filters = filters or []
+    fields = fields or []
     verify_environment_permission([environment_id])
     filters.append(["environment_id", environment_id])
 
@@ -55,12 +57,13 @@ def search_datadoc(
 def search_query(
     environment_id,
     keywords,
-    filters=[],
+    filters=None,
     sort_key=None,
     sort_order=None,
     limit=1000,
     offset=0,
 ):
+    filters = filters or []
     verify_environment_permission([environment_id])
     filters.append(["environment_id", environment_id])
 
@@ -86,8 +89,9 @@ def search_query(
 def vector_search_query(
     environment_id,
     keywords,
-    filters=[],
+    filters=None,
 ):
+    filters = filters or []
     from logic import vector_store as vs_logic
 
     verify_environment_permission([environment_id])
@@ -183,13 +187,15 @@ def suggest_user(name, limit=10):
 def search_board(
     environment_id,
     keywords,
-    filters=[],
-    fields=[],
+    filters=None,
+    fields=None,
     sort_key=None,
     sort_order=None,
     limit=1000,
     offset=0,
 ):
+    filters = filters or []
+    fields = fields or []
     verify_environment_permission([environment_id])
     filters.append(["environment_id", environment_id])
 
