@@ -155,7 +155,10 @@ def _format_where_clause_filter(
 
     if filter_op in COMPARSION_OP_WITH_VALUE:
         if column_type == QuerybookColumnType.Number:
-            if not filter_val or not filter_val.replace(".", "", 1).isdigit():
+            if (
+                not filter_val
+                or not filter_val.removeprefix("-").replace(".", "", 1).isdigit()
+            ):
                 raise SamplesError(
                     f"Invalid numeric filter value '{filter_val}' for column {column_name}"
                 )
@@ -165,7 +168,8 @@ def _format_where_clause_filter(
                     f"Invalid boolean filter value '{filter_val}' for column {column_name}"
                 )
         else:  # column_type == QuerybookColumnType.String
-            filter_val = "'{}'".format(json.dumps(filter_val)[1:-1])
+            escaped_val = json.dumps(filter_val, ensure_ascii=False)[1:-1]
+            filter_val = "'{}'".format(escaped_val.replace("'", "''"))
     else:
         filter_val = ""
 
