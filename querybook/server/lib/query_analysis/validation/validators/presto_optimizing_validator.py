@@ -107,11 +107,16 @@ class RegexpLikeValidator(BasePrestoSQLGlotDecorator):
     def severity(self) -> str:
         return QueryValidationSeverity.WARNING
 
+    def _like_to_regexp(self, like_string: str) -> str:
+        """Convert a LIKE pattern, which has to match the whole value, to an equivalent
+        pattern for REGEXP_LIKE, which matches any part of the value"""
+        regexp = re.sub(r"([\\.^$|?*+()\[\]{}])", r"\\\1", like_string)
+        regexp = "^" + regexp.replace("%", ".*").replace("_", ".") + "$"
+        return regexp.removeprefix("^.*").removesuffix(".*$")
+
     def _get_regexp_like_suggestion(self, column_name: str, like_strings: List[str]):
-        sanitized_like_strings = [
-            like_string.strip("\"'") for like_string in like_strings
-        ]
-        return f"REGEXP_LIKE({column_name}, '{'|'.join(sanitized_like_strings)}')"
+        pattern = "|".join(map(self._like_to_regexp, like_strings)).replace("'", "''")
+        return f"REGEXP_LIKE({column_name}, '{pattern}')"
 
     def decorate_validation_results(
         self,
