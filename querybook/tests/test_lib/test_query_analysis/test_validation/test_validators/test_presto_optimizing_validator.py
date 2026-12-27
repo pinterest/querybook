@@ -177,7 +177,7 @@ class RegexpLikeValidatorTestCase(BaseValidatorTestCase):
             self._validator.validate(query, 0, 0),
             [
                 self._get_regexp_like_validation_result(
-                    1, 0, 2, 4, "REGEXP_LIKE(x, 'foo|bar')"
+                    1, 0, 2, 4, "REGEXP_LIKE(x, '^foo$|^bar$')"
                 )
             ],
         )
@@ -195,10 +195,27 @@ class RegexpLikeValidatorTestCase(BaseValidatorTestCase):
             self._validator.validate(query, 0, 0),
             [
                 self._get_regexp_like_validation_result(
-                    1, 0, 2, 4, "REGEXP_LIKE(x, 'foo|bar|baz')"
+                    1, 0, 2, 4, "REGEXP_LIKE(x, '^foo$|^bar$|^baz$')"
                 )
             ],
         )
+
+    def test_like_patterns_are_converted_to_regexp(self):
+        for like_strings, expected in [
+            (["%foo%", "%bar%"], "foo|bar"),
+            (["foo%", "%bar"], "^foo|bar$"),
+            (["f%o", "b_r%"], "^f.*o$|^b.r"),
+            (["%1.5 (USD)%", "a+b|c"], r"1\.5 \(USD\)|^a\+b\|c$"),
+            (["%it''s%", '%"q"%'], "it''s|\"q\""),
+        ]:
+            query = " OR ".join(f"x LIKE '{s}'" for s in like_strings)
+            validator = RegexpLikeValidator(self._get_explain_validator_mock())
+            with self.subTest(query=query):
+                results = validator.validate(query, 0, 0)
+                self.assertEqual(
+                    [result.suggestion for result in results],
+                    [f"REGEXP_LIKE(x, '{expected}')"],
+                )
 
     def test_different_column_names(self):
         query = "SELECT * from a WHERE \nx LIKE 'foo' OR y LIKE 'bar'"
@@ -215,7 +232,7 @@ class RegexpLikeValidatorTestCase(BaseValidatorTestCase):
             self._validator.validate(query, 0, 0),
             [
                 self._get_regexp_like_validation_result(
-                    1, 0, 2, 4, "REGEXP_LIKE(x, 'foo|bar')"
+                    1, 0, 2, 4, "REGEXP_LIKE(x, '^foo$|^bar$')"
                 )
             ],
         )
@@ -226,10 +243,10 @@ class RegexpLikeValidatorTestCase(BaseValidatorTestCase):
             self._validator.validate(query, 0, 0),
             [
                 self._get_regexp_like_validation_result(
-                    1, 0, 2, 4, "REGEXP_LIKE(x, 'foo|bar')"
+                    1, 0, 2, 4, "REGEXP_LIKE(x, '^foo$|^bar$')"
                 ),
                 self._get_regexp_like_validation_result(
-                    3, 0, 4, 4, "REGEXP_LIKE(y, 'foo|bar')"
+                    3, 0, 4, 4, "REGEXP_LIKE(y, '^foo$|^bar$')"
                 ),
             ],
         )
@@ -488,7 +505,7 @@ class PrestoOptimizingValidatorTestCase(BaseValidatorTestCase):
             self._validator.validate(query, 0, 0),
             [
                 self._get_regexp_like_validation_result(
-                    1, 0, 2, 4, "REGEXP_LIKE(x, 'foo|bar')"
+                    1, 0, 2, 4, "REGEXP_LIKE(x, '^foo$|^bar$')"
                 ),
                 self._get_union_all_validation_result(3, 0, 3, 4),
             ],
@@ -500,7 +517,7 @@ class PrestoOptimizingValidatorTestCase(BaseValidatorTestCase):
             self._validator.validate(query, 0, 0),
             [
                 self._get_regexp_like_validation_result(
-                    2, 0, 3, 4, "REGEXP_LIKE(x, 'foo|bar')"
+                    2, 0, 3, 4, "REGEXP_LIKE(x, '^foo$|^bar$')"
                 ),
                 self._get_approx_distinct_validation_result(1, 0, 1, 14),
             ],
@@ -512,7 +529,7 @@ class PrestoOptimizingValidatorTestCase(BaseValidatorTestCase):
             self._validator.validate(query, 0, 0),
             [
                 self._get_regexp_like_validation_result(
-                    2, 0, 3, 4, "REGEXP_LIKE(x, 'foo|bar')"
+                    2, 0, 3, 4, "REGEXP_LIKE(x, '^foo$|^bar$')"
                 ),
                 self._get_approx_distinct_validation_result(1, 0, 1, 14),
                 self._get_union_all_validation_result(4, 0, 4, 4),
@@ -525,7 +542,7 @@ class PrestoOptimizingValidatorTestCase(BaseValidatorTestCase):
             self._validator.validate(query, 0, 0),
             [
                 self._get_regexp_like_validation_result(
-                    2, 3, 3, 4, "REGEXP_LIKE(x, 'foo|bar')"
+                    2, 3, 3, 4, "REGEXP_LIKE(x, '^foo$|^bar$')"
                 ),
                 self._get_approx_distinct_validation_result(1, 2, 1, 16),
                 self._get_union_all_validation_result(4, 5, 4, 9),
